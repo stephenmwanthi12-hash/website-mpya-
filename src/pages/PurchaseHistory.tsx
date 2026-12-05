@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext';
-import { whatsappLinkWithText } from '../config';
+import { whatsappLinkWithText, WHATSAPP_LINK } from '../config';
 import { ShoppingBag, Calendar, CreditCard, MapPin, Phone, CheckCircle, Clock, Package } from 'lucide-react';
 
 export interface Purchase {
@@ -318,24 +318,22 @@ export default function PurchaseHistory() {
                 </div>
               )}
 
-              {/* Contact Info */}
-              {purchase.whatsappContact && (
-                <div className="bg-green-50 rounded-lg p-4 mb-4">
-                  <div className="flex items-center gap-3">
-                    <Phone className="w-5 h-5 text-green-600" />
-                    <span className="text-sm text-slate-700">
-                      Contact: <a
-                        href={`https://wa.me/${purchase.whatsappContact.replace(/^\+/, '').replace(/^0/, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-green-600 hover:underline"
-                      >
-                        {purchase.whatsappContact}
-                      </a>
-                    </span>
-                  </div>
+              {/* Contact Info - always the WhatsApp username, never a number */}
+              <div className="bg-green-50 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-5 h-5 text-green-600" />
+                  <span className="text-sm text-slate-700">
+                    Contact: <a
+                      href={WHATSAPP_LINK}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-green-600 hover:underline"
+                    >
+                      @wolangalan_apothecary
+                    </a>
+                  </span>
                 </div>
-              )}
+              </div>
             </motion.div>
           ))}
         </div>

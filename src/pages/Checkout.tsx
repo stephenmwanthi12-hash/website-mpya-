@@ -43,7 +43,7 @@ export default function Checkout() {
                 Your order will be processed once payment is confirmed
               </p>
               <a
-                href={`https://wa.me/${adminWhatsApp}`}
+                href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 px-8 py-4 bg-green-600 text-white font-semibold rounded-full shadow-lg hover:bg-green-700 transition-all duration-300"
