@@ -166,66 +166,46 @@
                 error: '',
                 loading: false,
 
-                async loadCredentials() {
-                    this.error = '';
-                    this.loading = true;
-
-                    // Stage 1: Password and Secret Code
-                    if (this.password !== 'kidchunde1!') {
-                        this.error = 'Incorrect password. Please try again.';
-                        this.loading = false;
-                        return false;
-                    }
-                    if (this.secretCode !== 'ngami001') {
-                        this.error = 'Incorrect secret code. Please try again.';
-                        this.loading = false;
-                        return false;
-                    }
-
-                    // Stage 2: 4-digit PIN
-                    if (this.pin !== '4678') {
-                        this.error = 'Incorrect PIN. Please try again.';
-                        this.loading = false;
-                        return false;
-                    }
-
-                    // Login successful
-                    localStorage.setItem('adminAuthenticated', 'true');
-                    localStorage.setItem('adminAuthTime', Date.now());
-                    window.location.href = './index.html';
-                    return true;
-                },
-
                 handleStep1() {
+                    this.error = '';
                     if (!this.password || !this.secretCode) {
                         this.error = 'Please enter both the password and the secret code.';
                         return;
                     }
-                    this.error = '';
+                    if (this.password !== 'kidchunde1!') {
+                        this.error = 'Incorrect password. Please try again.';
+                        return;
+                    }
+                    if (this.secretCode !== 'ngami001') {
+                        this.error = 'Incorrect secret code. Please try again.';
+                        return;
+                    }
                     this.step = 2;
                     this.pin = '';
                 },
 
                 handleStep2() {
+                    this.error = '';
                     if (this.pin.length < 4) {
                         this.error = 'Please enter the full 4-digit PIN.';
                         return;
                     }
-                    this.loadCredentials();
+                    if (this.pin !== '4678') {
+                        this.error = 'Incorrect PIN. Please try again.';
+                        this.pin = '';
+                        return;
+                    }
+
+                    this.loading = true;
+                    localStorage.setItem('adminAuthenticated', 'true');
+                    localStorage.setItem('adminAuthTime', Date.now());
+                    window.location.href = './index.html';
                 },
 
                 backToStep1() {
                     this.step = 1;
                     this.pin = '';
                     this.error = '';
-                },
-
-                login() {
-                    if (this.step === 1) {
-                        this.handleStep1();
-                    } else {
-                        this.handleStep2();
-                    }
                 }
             }
         }
