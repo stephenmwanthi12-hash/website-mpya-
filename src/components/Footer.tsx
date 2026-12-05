@@ -79,7 +79,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2 text-emerald-200">
                 <Phone className="w-4 h-4" />
-                <span>+254 706 687 489</span>
+                <span>@wolangalan_apothecary</span>
               </div>
             </div>
           </motion.div>

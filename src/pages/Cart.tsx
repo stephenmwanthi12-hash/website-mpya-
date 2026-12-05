@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart, CartItem } from '../contexts/CartContext';
 import { useUser } from '../contexts/UserContext';
+import { WHATSAPP_LINK, whatsappLinkWithText } from '../config';
 import { ShoppingCart as ShoppingCartIcon, Trash2, ArrowLeft, CheckCircle, MessageCircle, Phone, CreditCard, MapPin } from 'lucide-react';
 
 export default function CartPage() {
@@ -37,15 +38,13 @@ export default function CartPage() {
     // Record the order as pending - admin confirms it from the dashboard
     recordPurchase(user, 'cash-on-delivery', 'Standard Delivery');
     // Then open WhatsApp with the full order details
-    const adminWhatsApp = '254706687489'; // E.164 format for wa.me
-    const orderDetails = encodeURIComponent(
+    const orderDetails =
       `Hello, I have placed order on the website:\n\n` +
       cartItems.map(item => `- ${item.name} (Qty: ${item.quantity}) - $${item.price * item.quantity}`).join('\n') +
       `\n\nTotal: $${cartTotal.toFixed(2)}\n` +
       `Name: ${user.name}\nEmail: ${user.email}\n` +
-      `Delivery address will be provided after confirmation.`
-    );
-    window.open(`https://wa.me/${adminWhatsApp}?text=${orderDetails}`, '_blank');
+      `Delivery address will be provided after confirmation.`;
+    window.open(whatsappLinkWithText(orderDetails), '_blank');
   };
 
   const formatPrice = (price: number) => {
@@ -215,7 +214,7 @@ export default function CartPage() {
               {/* WhatsApp follow-up for questions (guests see a login prompt) */}
               {isAuthenticated ? (
                 <a
-                  href={`https://wa.me/254706687489`}
+                  href={WHATSAPP_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-full text-center hover:bg-green-700 transition-all mb-4"
@@ -225,7 +224,7 @@ export default function CartPage() {
                     <span>Contact Admin via WhatsApp</span>
                   </div>
                   <div className="text-xs text-green-100 mt-1">
-                    +254 706 687 489
+                    @wolangalan_apothecary
                   </div>
                 </a>
               ) : (

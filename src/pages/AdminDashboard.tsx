@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAdmin } from '../contexts/AdminContext';
+import { whatsappLinkWithText } from '../config';
 import { Camera, Save } from 'lucide-react';
 
 interface Product {
@@ -520,7 +521,7 @@ export default function AdminDashboard() {
                         </div>
                       )}
                       <a
-                        href={`https://wa.me/254706687489?text=${encodeURIComponent(`Hello, regarding your order #${order.id}, your payment instructions are ready...`)}`}
+                        href={whatsappLinkWithText(`Hello, regarding your order #${order.id}, your payment instructions are ready...`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-6 py-2 bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition-all text-center text-sm"

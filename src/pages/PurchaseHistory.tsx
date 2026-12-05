@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext';
+import { whatsappLinkWithText } from '../config';
 import { ShoppingBag, Calendar, CreditCard, MapPin, Phone, CheckCircle, Clock, Package } from 'lucide-react';
 
 export interface Purchase {
@@ -294,7 +295,7 @@ export default function PurchaseHistory() {
                   <ol className="space-y-2 text-sm text-slate-700 mb-4">
                     <li className="flex items-start gap-2">
                       <span className="flex-shrink-0 w-5 h-5 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-xs font-medium">1</span>
-                      <span>Send payment of <strong>{formatPrice(purchase.total)}</strong> via M-Pesa to <strong>+254 706 687 489</strong></span>
+                      <span>Send payment of <strong>{formatPrice(purchase.total)}</strong> via M-Pesa — the paybill number is shared on WhatsApp (@wolangalan_apothecary) when your order is confirmed</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="flex-shrink-0 w-5 h-5 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-xs font-medium">2</span>
@@ -306,7 +307,7 @@ export default function PurchaseHistory() {
                     </li>
                   </ol>
                   <a
-                    href={`https://wa.me/254706687489?text=${encodeURIComponent(`Hello, I have completed payment for order #${purchase.id}. Here is my M-Pesa confirmation message...`)}`}
+                    href={whatsappLinkWithText(`Hello, I have completed payment for order #${purchase.id}. Here is my M-Pesa confirmation message...`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-full hover:bg-green-700 transition-colors"

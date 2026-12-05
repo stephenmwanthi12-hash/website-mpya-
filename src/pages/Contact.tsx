@@ -135,8 +135,8 @@ export default function Contact() {
                       </svg>
                     </div>
                     <div>
-                      <p className="font-semibold text-slate-800">Phone / WhatsApp</p>
-                      <p className="text-slate-600">0706687489</p>
+                      <p className="font-semibold text-slate-800">WhatsApp</p>
+                      <p className="text-slate-600">@wolangalan_apothecary</p>
                     </div>
                   </div>
                 </div>
@@ -212,7 +212,7 @@ export default function Contact() {
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full px-4 py-3 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors"
-                    placeholder="0706687489"
+                    placeholder="Your phone number"
                   />
                 </div>
 

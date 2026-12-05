@@ -2,10 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Phone, MessageCircle, ShoppingCart, MapPin, CreditCard } from 'lucide-react';
+import { WHATSAPP_LINK } from '../config';
 
 export default function Checkout() {
-  const adminWhatsApp = '254706687489'; // Admin's WhatsApp number (E.164 format without + for URL)
-  const whatsappLink = `https://wa.me/${adminWhatsApp}`;
+  const whatsappLink = WHATSAPP_LINK;
 
   return (
     <section className="py-24 bg-white">
@@ -49,7 +49,7 @@ export default function Checkout() {
                 className="inline-flex items-center gap-3 px-8 py-4 bg-green-600 text-white font-semibold rounded-full shadow-lg hover:bg-green-700 transition-all duration-300"
               >
                 <MessageCircle className="w-5 h-5" />
-                Contact Admin: +254 706 687 489
+                Contact Admin: @wolangalan_apothecary
               </a>
             </div>
 
@@ -57,7 +57,7 @@ export default function Checkout() {
               <div className="bg-slate-50 rounded-lg p-4">
                 <Phone className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
                 <p className="text-sm font-medium text-slate-700">WhatsApp</p>
-                <p className="text-xs text-slate-500">+254 706 687 489</p>
+                <p className="text-xs text-slate-500">@wolangalan_apothecary</p>
               </div>
               <div className="bg-slate-50 rounded-lg p-4">
                 <CreditCard className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
