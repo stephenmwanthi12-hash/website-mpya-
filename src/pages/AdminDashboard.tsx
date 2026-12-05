@@ -27,7 +27,7 @@ interface Order {
   date: string;
   customerEmail: string;
   customerName?: string;
-  status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'in-transit' | 'shipped' | 'delivered' | 'cancelled';
   items: Array<{
     id: string;
     name: string;
@@ -39,11 +39,33 @@ interface Order {
   deliveryAddress: string;
 }
 
+// Order lifecycle: pending -> confirmed -> in-transit -> delivered
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  'pending': 'PENDING',
+  'confirmed': 'CONFIRMED',
+  'in-transit': 'ON TRANSIT',
+  'shipped': 'ON TRANSIT',
+  'delivered': 'DELIVERED',
+  'cancelled': 'CANCELLED',
+};
+
+const ORDER_STATUS_BADGES: Record<string, string> = {
+  'pending': 'bg-yellow-100 text-yellow-800',
+  'confirmed': 'bg-green-100 text-green-800',
+  'in-transit': 'bg-blue-100 text-blue-800',
+  'shipped': 'bg-blue-100 text-blue-800',
+  'delivered': 'bg-emerald-100 text-emerald-800',
+  'cancelled': 'bg-red-100 text-red-800',
+};
+
 const initialProducts: Product[] = [
   { id: 1, name: 'Ashwagandha Root Powder', category: 'Adaptogens', price: 24.99, status: 'active', is_featured: false, stock_quantity: 500, stock_unit: 'grams', description: 'Adaptogenic herb for stress reduction and energy balance', image_preview: '/images/ashwagandha.jpg', benefits: ['Reduces stress and anxiety', 'Promotes better sleep quality'], created_at: '2024-01-15' },
   { id: 2, name: 'Dandelion Root Extract', category: 'Digestive Herbs', price: 19.99, status: 'active', is_featured: true, stock_quantity: 250, stock_unit: 'grams', description: 'Natural liver support and digestive health blend', image_preview: '/images/dandelion.jpg', benefits: ['Supports liver function', 'Aids digestion'], created_at: '2024-01-20' },
   { id: 3, name: 'Elderberry Immune Blend', category: 'Immune Support', price: 22.99, status: 'active', is_featured: true, stock_quantity: 1, stock_unit: 'kg', description: 'Vitamin C rich formula for seasonal immune support', image_preview: '/images/elderberry.jpg', benefits: ['Boosts immune system', 'High in vitamin C'], created_at: '2024-02-01' },
   { id: 4, name: 'Chamomile Calming Tea', category: 'Calming Herbs', price: 16.99, status: 'active', is_featured: false, stock_quantity: 50, stock_unit: 'bags', description: 'Relaxing herbal tea for restful sleep and stress relief', image_preview: '/images/chamomile.jpg', benefits: ['Promotes relaxation', 'Supports restful sleep'], created_at: '2024-02-10' },
+  { id: 5, name: 'Milk Thistle Seeds', category: 'Digestive Herbs', price: 21.99, status: 'active', is_featured: false, stock_quantity: 300, stock_unit: 'grams', description: 'Premium liver and bile duct support formula', benefits: ['Supports liver detox', 'Rich in antioxidants'], created_at: '2024-02-15' },
+  { id: 6, name: 'Valerian Root Extract', category: 'Calming Herbs', price: 23.99, status: 'active', is_featured: false, stock_quantity: 200, stock_unit: 'grams', description: 'Traditional herb for improved sleep quality', benefits: ['Improves sleep quality', 'Calms the nervous system'], created_at: '2024-02-20' },
+  { id: 7, name: 'Kava Root Powder', category: 'Feeling High, Relaxing', price: 28.99, status: 'active', is_featured: false, stock_quantity: 150, stock_unit: 'grams', description: 'Traditional relaxation herb for ceremonial and social settings', benefits: ['Promotes relaxation', 'Eases social anxiety'], created_at: '2024-02-25' },
 ];
 
 const stockUnits = ['grams', 'kilograms', 'pieces', 'bags', 'jars', 'ml', 'liters'];
@@ -57,6 +79,8 @@ export default function AdminDashboard() {
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   React.useEffect(() => {
     // Load products from localStorage or use initial products
@@ -127,7 +151,8 @@ export default function AdminDashboard() {
     setOrders(loadedOrders);
   };
 
-  const handleConfirmOrder = (orderId: string, customerEmail: string) => {
+  // Advance an order to a specific status (pending -> confirmed -> in-transit -> delivered)
+  const handleUpdateOrderStatus = (orderId: string, customerEmail: string, newStatus: Order['status']) => {
     const purchasesKey = `herbal_purchases_${customerEmail}`;
     const stored = localStorage.getItem(purchasesKey);
     if (stored) {
@@ -135,7 +160,7 @@ export default function AdminDashboard() {
         let userPurchases = JSON.parse(stored);
         userPurchases = userPurchases.map((p: any) => {
           if (p.id === orderId) {
-            return { ...p, status: 'confirmed' };
+            return { ...p, status: newStatus };
           }
           return p;
         });
@@ -182,11 +207,40 @@ export default function AdminDashboard() {
     setShowModal(true);
   };
 
-  const handleDeleteProduct = (id: number) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
+  // Two-click delete: first click arms the button, second click deletes.
+  // (window.confirm is avoided - browsers suppress it after "prevent more
+  // dialogs", which made delete silently do nothing.)
+  const handleDeleteClick = (id: number) => {
+    if (confirmDeleteId === id) {
       const updated = products.filter(p => p.id !== id);
       setProducts(updated);
-      localStorage.setItem('herbal_products', JSON.stringify(updated));
+      setConfirmDeleteId(null);
+      try {
+        localStorage.setItem('herbal_products', JSON.stringify(updated));
+      } catch {
+        alert('Could not save the change - browser storage is full. Try resetting the catalog.');
+      }
+    } else {
+      setConfirmDeleteId(id);
+      window.setTimeout(() => {
+        setConfirmDeleteId((current) => (current === id ? null : current));
+      }, 3000);
+    }
+  };
+
+  // Re-seed storage with the built-in 7-product catalog (clears bad/old data)
+  const handleResetCatalog = () => {
+    if (confirmReset) {
+      try {
+        localStorage.setItem('herbal_products', JSON.stringify(initialProducts));
+        setProducts(initialProducts);
+      } catch {
+        alert('Could not reset the catalog - browser storage error.');
+      }
+      setConfirmReset(false);
+    } else {
+      setConfirmReset(true);
+      window.setTimeout(() => setConfirmReset(false), 3000);
     }
   };
 
@@ -276,16 +330,26 @@ export default function AdminDashboard() {
               className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl overflow-hidden"
             >
               <div className="p-6 border-b border-emerald-200">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <h2 className="text-2xl font-bold text-slate-800">Products Management</h2>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                     <input
                       type="text"
                       placeholder="Search products..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="px-4 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 outline-none"
+                      className="px-4 py-2 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 outline-none min-w-0 flex-1 sm:flex-none"
                     />
+                    <button
+                      onClick={handleResetCatalog}
+                      className={`px-4 py-2 text-sm font-medium rounded-full transition-all ${
+                        confirmReset
+                          ? 'bg-red-600 text-white hover:bg-red-700'
+                          : 'border border-slate-300 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {confirmReset ? 'Click again to confirm reset' : '↺ Reset Catalog'}
+                    </button>
                     <button
                       onClick={handleAddProduct}
                       className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold rounded-full hover:from-emerald-700 hover:to-teal-600 transition-all"
@@ -345,12 +409,21 @@ export default function AdminDashboard() {
                             </svg>
                           </button>
                           <button
-                            onClick={() => handleDeleteProduct(product.id)}
-                            className="p-2 rounded-full hover:bg-red-100 text-red-600 transition-colors ml-1"
+                            onClick={() => handleDeleteClick(product.id)}
+                            className={`p-2 rounded-full transition-colors ml-1 ${
+                              confirmDeleteId === product.id
+                                ? 'bg-red-600 text-white font-bold'
+                                : 'hover:bg-red-100 text-red-600'
+                            }`}
+                            title={confirmDeleteId === product.id ? 'Click again to confirm' : 'Delete product'}
                           >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
+                            {confirmDeleteId === product.id ? (
+                              <span className="text-[10px] font-bold px-1">SURE?</span>
+                            ) : (
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/>
+                              </svg>
+                            )}
                           </button>
                         </td>
                       </motion.tr>
@@ -391,11 +464,9 @@ export default function AdminDashboard() {
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="font-bold text-slate-800">Order #{order.id}</h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          order.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                          order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                          'bg-slate-100 text-slate-800'
+                          ORDER_STATUS_BADGES[order.status] || 'bg-slate-100 text-slate-800'
                         }`}>
-                          {order.status.toUpperCase()}
+                          {ORDER_STATUS_LABELS[order.status] || order.status.toUpperCase()}
                         </span>
                       </div>
                       <p className="text-sm text-slate-600 mb-1">Customer: <span className="font-medium">{order.customerEmail}</span></p>
@@ -414,16 +485,38 @@ export default function AdminDashboard() {
                     </div>
 
                     <div className="flex flex-col gap-2 w-full md:w-auto">
-                      {order.status === 'pending' ? (
+                      {order.status === 'pending' && (
                         <button
-                          onClick={() => handleConfirmOrder(order.id, order.customerEmail)}
+                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'confirmed')}
                           className="px-6 py-3 bg-green-600 text-white font-semibold rounded-full hover:bg-green-700 transition-all text-center shadow-md"
                         >
                           ✓ Confirm Order
                         </button>
-                      ) : (
-                        <div className="px-6 py-3 bg-green-50 text-green-700 font-semibold rounded-full text-center border border-green-200">
-                          Order Confirmed
+                      )}
+                      {order.status === 'confirmed' && (
+                        <button
+                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'in-transit')}
+                          className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition-all text-center shadow-md"
+                        >
+                          🚚 Mark as On Transit
+                        </button>
+                      )}
+                      {order.status === 'in-transit' && (
+                        <button
+                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'delivered')}
+                          className="px-6 py-3 bg-emerald-600 text-white font-semibold rounded-full hover:bg-emerald-700 transition-all text-center shadow-md"
+                        >
+                          📦 Mark as Delivered
+                        </button>
+                      )}
+                      {order.status === 'delivered' && (
+                        <div className="px-6 py-3 bg-emerald-50 text-emerald-700 font-semibold rounded-full text-center border border-emerald-200">
+                          ✓ Delivered
+                        </div>
+                      )}
+                      {order.status === 'cancelled' && (
+                        <div className="px-6 py-3 bg-red-50 text-red-700 font-semibold rounded-full text-center border border-red-200">
+                          Cancelled
                         </div>
                       )}
                       <a

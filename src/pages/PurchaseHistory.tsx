@@ -7,7 +7,7 @@ import { ShoppingBag, Calendar, CreditCard, MapPin, Phone, CheckCircle, Clock, P
 export interface Purchase {
   id: string;
   date: string;
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'in-transit' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
   items: Array<{
     id: string;
     name: string;
@@ -20,6 +20,28 @@ export interface Purchase {
   deliveryAddress: string;
   whatsappContact?: string;
 }
+
+// Steps shown in the progress tracker (order lifecycle)
+const TRACKER_STEPS = [
+  { key: 'pending', label: 'Pending' },
+  { key: 'confirmed', label: 'Confirmed' },
+  { key: 'in-transit', label: 'On Transit' },
+  { key: 'delivered', label: 'Delivered' },
+] as const;
+
+// Map any stored status (incl. legacy values) onto a tracker step index
+const statusToStep = (status: string): number => {
+  switch (status) {
+    case 'pending': return 0;
+    case 'confirmed': return 1;
+    case 'in-transit':
+    case 'processing':
+    case 'shipped': return 2;
+    case 'delivered': return 3;
+    case 'cancelled':
+    default: return 0;
+  }
+};
 
 export default function PurchaseHistory() {
   const { user } = useUser();
@@ -43,14 +65,21 @@ export default function PurchaseHistory() {
     };
 
     loadPurchases();
+
+    // Re-check storage every few seconds so status changes made by the
+    // vendor (confirm / on transit / delivered) appear without a refresh.
+    const interval = setInterval(loadPurchases, 4000);
+    return () => clearInterval(interval);
   }, [user, navigate]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'processing': return 'bg-blue-100 text-blue-800';
-      case 'shipped': return 'bg-purple-100 text-purple-800';
-      case 'delivered': return 'bg-green-100 text-green-800';
+      case 'confirmed': return 'bg-green-100 text-green-800';
+      case 'in-transit':
+      case 'processing':
+      case 'shipped': return 'bg-blue-100 text-blue-800';
+      case 'delivered': return 'bg-emerald-100 text-emerald-800';
       case 'cancelled': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
@@ -59,7 +88,9 @@ export default function PurchaseHistory() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'delivered': return <CheckCircle className="w-4 h-4" />;
+      case 'in-transit':
       case 'shipped': return <Package className="w-4 h-4" />;
+      case 'confirmed': return <CheckCircle className="w-4 h-4" />;
       case 'processing': return <Clock className="w-4 h-4" />;
       case 'pending': return <Calendar className="w-4 h-4" />;
       default: return <Clock className="w-4 h-4" />;
@@ -67,7 +98,15 @@ export default function PurchaseHistory() {
   };
 
   const getStatusText = (status: string) => {
-    return status.charAt(0).toUpperCase() + status.slice(1);
+    switch (status) {
+      case 'in-transit':
+      case 'shipped': return 'On Transit';
+      case 'confirmed': return 'Confirmed';
+      case 'pending': return 'Pending';
+      case 'delivered': return 'Delivered';
+      case 'cancelled': return 'Cancelled';
+      default: return status.charAt(0).toUpperCase() + status.slice(1);
+    }
   };
 
   const formatPrice = (price: number) => {
@@ -169,6 +208,42 @@ export default function PurchaseHistory() {
                 </span>
               </div>
 
+              {/* Order Progress Tracker */}
+              {purchase.status !== 'cancelled' && (
+                <div className="mb-6">
+                  <div className="flex items-center">
+                    {TRACKER_STEPS.map((step, i) => {
+                      const currentStep = statusToStep(purchase.status);
+                      const isReached = i <= currentStep;
+                      const isCurrent = i === currentStep;
+                      return (
+                        <React.Fragment key={step.key}>
+                          {i > 0 && (
+                            <div className={`flex-1 h-1 rounded transition-colors duration-500 ${i <= currentStep ? 'bg-emerald-500' : 'bg-slate-200'}`} />
+                          )}
+                          <div className="flex flex-col items-center gap-1">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-500 ${
+                              isCurrent
+                                ? 'bg-emerald-500 text-white ring-4 ring-emerald-100 scale-110'
+                                : isReached
+                                ? 'bg-emerald-500 text-white'
+                                : 'bg-slate-200 text-slate-400'
+                            }`}>
+                              {isReached ? '✓' : i + 1}
+                            </div>
+                            <span className={`text-[10px] sm:text-xs font-medium whitespace-nowrap ${
+                              isCurrent ? 'text-emerald-600' : isReached ? 'text-slate-600' : 'text-slate-400'
+                            }`}>
+                              {step.label}
+                            </span>
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Order Items */}
               <div className="space-y-3 mb-4">
                 {purchase.items.map((item) => (
@@ -205,8 +280,9 @@ export default function PurchaseHistory() {
                 </div>
               </div>
 
-              {/* Payment Instructions - shown when order is confirmed */}
-              {purchase.status === 'confirmed' && (
+              {/* Payment Instructions - shown once the order is confirmed,
+                  and stays visible while it is on transit */}
+              {(purchase.status === 'confirmed' || purchase.status === 'in-transit') && (
                 <div className="bg-emerald-50 border-2 border-emerald-200 rounded-lg p-4 mb-4">
                   <div className="flex items-center gap-2 mb-3">
                     <CreditCard className="w-5 h-5 text-emerald-600" />

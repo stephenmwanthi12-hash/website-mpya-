@@ -28,31 +28,39 @@ export default function Products() {
   const { addToCart } = useCart();
 
   useEffect(() => {
-    // Load products from localStorage or use defaults
-    const storedProducts = localStorage.getItem('herbal_products');
-    if (storedProducts) {
-      try {
-        const parsed = JSON.parse(storedProducts);
-        // Merge with defaults to ensure new categories like "Feeling High, Relaxing" are present
-        const merged = [...defaultProducts];
-        parsed.forEach((product: Product) => {
-          if (!merged.find((p: Product) => p.id === product.id)) {
-            merged.push(product);
-          } else {
-            // Update existing product with image data
-            const index = merged.findIndex((p: Product) => p.id === product.id);
-            if (index !== -1 && product.imagePreview) {
-              merged[index] = { ...merged[index], imagePreview: product.imagePreview };
-            }
+    // The admin dashboard is the single source of truth: show exactly what it
+    // has saved, so added products appear and deleted products disappear.
+    const loadProducts = () => {
+      const storedProducts = localStorage.getItem('herbal_products');
+      if (storedProducts) {
+        try {
+          const parsed = JSON.parse(storedProducts);
+          if (Array.isArray(parsed)) {
+            const loaded: Product[] = parsed
+              .filter((p: any) => p && typeof p === 'object' && p.name)
+              .map((p: any, idx: number) => ({
+                id: typeof p.id === 'number' ? p.id : idx + 1,
+                name: String(p.name ?? ''),
+                description: String(p.description ?? ''),
+                price: `$${Number(p.price ?? 0).toFixed(2)}`,
+                category: String(p.category ?? ''),
+                imagePreview: p.imagePreview || p.image_preview || p.image || undefined,
+                priceNumber: Number(p.price ?? 0),
+              }));
+            setProducts(loaded);
+            return;
           }
-        });
-        setProducts(merged);
-      } catch {
-        setProducts(defaultProducts);
+        } catch {
+          // corrupt storage - fall through to defaults
+        }
       }
-    } else {
       setProducts(defaultProducts);
-    }
+    };
+
+    loadProducts();
+    // Re-check periodically so admin changes show up without a page reload
+    const interval = setInterval(loadProducts, 4000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleAddToCart = (product: Product) => {
