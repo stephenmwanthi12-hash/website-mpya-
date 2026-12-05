@@ -5,21 +5,7 @@
 [build.environment]
   NODE_VERSION = "20"
 
-# Admin routes - redirect to React-based admin login
-# The React app handles /admin and /admin-login routes
-[[redirects]]
-  from = "/admin$"
-  to = "/admin-login"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/admin/"
-  to = "/admin-login"
-  status = 301
-  force = true
-
-# Main site - SPA redirect (everything else goes to index.html)
+# SPA redirect - let React Router handle all routes
 [[redirects]]
   from = "/*"
   to = "/index.html"
@@ -36,11 +22,3 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-
-# Security headers for admin pages
-[[headers]]
-  for = "/admin-login"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Cache-Control = "no-cache, no-store, must-revalidate"
