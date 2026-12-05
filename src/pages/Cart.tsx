@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart, CartItem } from '../contexts/CartContext';
 import { useUser } from '../contexts/UserContext';
-import { WHATSAPP_LINK, whatsappLinkWithText } from '../config';
+import { whatsappLinkWithText } from '../config';
 import { ShoppingCart as ShoppingCartIcon, Trash2, ArrowLeft, CheckCircle, MessageCircle, Phone, CreditCard, MapPin } from 'lucide-react';
 
 export default function CartPage() {
@@ -211,23 +211,8 @@ export default function CartPage() {
                 </div>
               </button>
 
-              {/* WhatsApp follow-up for questions (guests see a login prompt) */}
-              {isAuthenticated ? (
-                <a
-                  href={WHATSAPP_LINK}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-full text-center hover:bg-green-700 transition-all mb-4"
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    <MessageCircle className="w-5 h-5" />
-                    <span>Contact Admin via WhatsApp</span>
-                  </div>
-                  <div className="text-xs text-green-100 mt-1">
-                    @wolangalan_apothecary
-                  </div>
-                </a>
-              ) : (
+              {/* Guests must login before placing an order */}
+              {!isAuthenticated && (
                 <Link
                   to="/login"
                   className="block w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-full text-center hover:bg-green-700 transition-all mb-4"
