@@ -11,6 +11,8 @@
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,json,md}\""
   },
   "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
     "framer-motion": "^11.0.0",
     "lucide-react": "^0.345.0",
     "react": "^18.3.0",

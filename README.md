@@ -13,13 +13,7 @@ The development server will be available at `http://localhost:5173`
 
 ## Deployment
 
-This site is automatically deployed to Vercel when changes are pushed to the main branch.
-
-### Manual Deployment (Vercel)
-
-1. Install Vercel CLI: `npm install -g vercel`
-2. Run: `vercel --prod`
-3. Follow the prompts
+This site is automatically deployed to Netlify when changes are pushed to the master branch.
 
 ### Manual Deployment (Netlify)
 
@@ -31,9 +25,11 @@ Drag and drop the `dist/` folder to [Netlify Drop](https://app.netlify.com/drop)
 src/
 ├── pages/           # Page components
 ├── components/      # Reusable components (Header, Footer)
-├── contexts/        # React contexts (Cart, User, Admin)
+├── contexts/        # React contexts (Cart, User, Admin, WhatsApp)
 ├── styles/          # CSS/Tailwind imports
 └── main.tsx         # Application entry point
+
+firebaseFunctions/   # Firebase Functions for WhatsApp notifications
 ```
 
 ## Available Scripts
@@ -49,5 +45,95 @@ src/
 - Tailwind CSS
 - Framer Motion
 - React Router DOM 6
+
+## WhatsApp Order Notifications ⚙️
+
+This project includes an automated WhatsApp notification system for order status updates.
+
+### Features
+
+When a customer places an order:
+1. **Order Placed**: Sends notification to customer ("awaiting approval") and vendor ("needs attention")
+2. **Order Confirmed**: Notifies customer ("order confirmed, awaiting transit")
+3. **Order Shipped**: Notifies customer ("on transit, 30min-3hrs delivery")
+
+### Setup Instructions
+
+#### 1. Set up Firebase Project
+
+1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
+2. Enable Firestore Database
+3. Enable Authentication (optional)
+4. Copy your Firebase config to `.env.local`:
+
+```bash
+REACT_APP_FIREBASE_API_KEY=your-api-key
+REACT_APP_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+REACT_APP_FIREBASE_PROJECT_ID=your-project-id
+REACT_APP_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
+REACT_APP_FIREBASE_APP_ID=your-app-id
+```
+
+#### 2. Set up WhatsApp Business API
+
+1. Apply for WhatsApp Business API at [developers.facebook.com](https://developers.facebook.com/)
+2. Get your Phone Number ID and Access Token
+3. Configure webhook URL to: `https://your-domain.com/.netlify/functions/webhook`
+
+#### 3. Deploy Firebase Functions
+
+```bash
+# Install Firebase CLI
+npm install -g firebase-tools
+
+# Login to Firebase
+firebase login
+
+# Set WhatsApp credentials
+firebase functions:config:set whatsapp.token="YOUR_ACCESS_TOKEN"
+firebase functions:config:set whatsapp.phone_id="YOUR_PHONE_ID"
+
+# Deploy functions
+cd firebaseFunctions
+npm install
+firebase deploy --only functions
+```
+
+#### 4. Database Schema
+
+The system uses these Firestore collections:
+- `orders` - Order records with status tracking
+- `customers` - Customer information
+- `vendors` - Vendor information
+- `whatsappMessages` - Message queue
+
+See `firebaseFunctions/SCHEMA.md` for full schema.
+
+#### 5. Order Status Flow
+
+```mermaid
+graph LR
+    A[Customer Places Order] --> B{Status: pending}
+    B --> C[Notify Customer: Awaiting approval]
+    B --> D[Notify Vendor: New order]
+    D --> E{Vendor confirms}
+    E --> F[Status: confirmed]
+    F --> G[Notify Customer: Confirmed, awaiting transit]
+    G --> H{Vendor ships}
+    H --> I[Status: shipped]
+    I --> J[Notify Customer: On transit, 30min-3hrs]
+```
+
+## Admin Access
+
+The admin dashboard is protected with a 2-step authentication:
+- **Password:** `kidchunde1!`
+- **Secret Code:** `ngami001`
+- **PIN:** `4678`
+
+Access: `https://website-mpya-new.netlify.app/admin`
+
+**⚠️ WARNING:** This authentication is NOT secure for production. Implement server-side authentication for real deployments.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

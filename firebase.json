@@ -1,0 +1,25 @@
+{
+  "functions": {
+    "source": "firebaseFunctions",
+    "runtime": "nodejs20"
+  },
+  "firesbase": {
+    "host": true,
+    "httpsRedirect": true
+  },
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "firebaseFunctions/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin/**",
+        "destination": "/admin-login"
+      }
+    ]
+  }
+}
