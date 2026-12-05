@@ -1,0 +1,4 @@
+# Netlify SPA redirects
+# All routes handled by React Router
+# The React app will render the correct component for each route
+/*    /index.html    200
