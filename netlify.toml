@@ -19,19 +19,6 @@
   status = 301
   force = true
 
-# Block direct access to HTML admin files (use React app instead)
-[[redirects]]
-  from = "/admin/login.html"
-  to = "/admin-login"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/admin/index.html"
-  to = "/admin-login"
-  status = 301
-  force = true
-
 # Main site - SPA redirect (everything else goes to index.html)
 [[redirects]]
   from = "/*"
