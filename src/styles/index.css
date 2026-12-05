@@ -1,0 +1,58 @@
+/* Base styles for Herbal Glow Apothecary */
+
+@reference "tailwindcss";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6ee7b7;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #22c55e;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Gradient text utility */
+@layer utilities {
+  .gradient-text {
+    background: linear-gradient(to right, #16a34a, #20c8a6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .pomodoro {
+    @apply transition-colors duration-300;
+  }
+
+  .status-active {
+    @apply bg-green-100 text-green-800;
+  }
+
+  .status-draft {
+    @apply bg-amber-100 text-amber-800;
+  }
+
+  .status-inactive {
+    @apply bg-red-100 text-red-800;
+  }
+}
