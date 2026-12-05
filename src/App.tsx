@@ -253,13 +253,14 @@ function App() {
                 <Route path="/register" element={<AnimatedPage />} />
                 <Route path="/purchase-history" element={<AnimatedPage />} />
 
-                {/* Admin Routes - case-insensitive by default in React Router v6 */}
+                {/* Admin Routes */}
                 <Route path="/admin" element={
                   <AdminRoute>
                     <AnimatedPage />
                   </AdminRoute>
                 } />
                 <Route path="/admin-login" element={<AnimatedPage />} />
+                <Route path="/admin/login" element={<Navigate to="/admin-login" replace />} />
 
                 {/* Catch-all - redirect to home */}
                 <Route path="*" element={<Navigate to="/" replace />} />
