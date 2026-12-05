@@ -68,71 +68,163 @@
             <p class="text-slate-600">Herbal Glow Apothecary Dashboard</p>
         </div>
 
-        <form @submit.prevent="login()">
-            <div class="mb-6">
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
-                <input type="email" x-model="credentials.email" required
-                       class="w-full px-4 py-3 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors"
-                       placeholder="admin@herbalglow.com">
-            </div>
+        <div class="flex items-center justify-center gap-2 mb-8">
+            <div class="h-2 rounded-full transition-all duration-300" :class="step === 1 ? 'w-8 bg-emerald-400' : 'w-2 bg-emerald-400/60'"></div>
+            <div class="h-2 rounded-full transition-all duration-300" :class="step === 2 ? 'w-8 bg-emerald-400' : 'w-2 bg-white/20'"></div>
+        </div>
 
-            <div class="mb-6">
-                <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
-                <input type="password" x-model="credentials.password" required
-                       class="w-full px-4 py-3 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors"
-                       placeholder="Enter admin password">
-            </div>
+        <template x-if="step === 1">
+            <form @submit.prevent="handleStep1()">
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                    <input type="password" x-model="password" required
+                           class="w-full px-4 py-3 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors"
+                           placeholder="Enter admin password">
+                </div>
 
-            <div x-show="error" class="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
-                <span x-text="error"></span>
-            </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Secret Code</label>
+                    <input type="password" x-model="secretCode" required
+                           class="w-full px-4 py-3 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors"
+                           placeholder="Enter secret code">
+                </div>
 
-            <button type="submit"
-                    :disabled="loading"
-                    class="w-full btn-success flex items-center justify-center">
-                <span x-show="!loading">Login to Dashboard</span>
-                <span x-show="loading" class="flex items-center gap-2">
-                    <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5m-6-9v5h5M4 16v5h5M11 4v16"></path>
-                    </svg>
-                    Signing in...
-                </span>
-            </button>
-        </form>
+                <div x-show="error" class="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
+                    <span x-text="error"></span>
+                </div>
+
+                <button type="submit"
+                        :disabled="loading"
+                        class="w-full btn-success flex items-center justify-center">
+                    <span x-show="!loading">Continue to PIN</span>
+                    <span x-show="loading" class="flex items-center gap-2">
+                        <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5m-6-9v5h5M4 16v5h5M11 4v16"></path>
+                        </svg>
+                        Verifying...
+                    </span>
+                </button>
+            </form>
+        </template>
+
+        <template x-if="step === 2">
+            <form @submit.prevent="handleStep2()">
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">4-digit PIN</label>
+                    <div class="flex items-center justify-center gap-3 mb-4">
+                        <template x-for="i in 4" :key="i">
+                            <div :class="pin.length > (i - 1) ? 'bg-emerald-400' : 'bg-slate-300'"
+                                 class="w-4 h-4 rounded-full transition-all duration-200"></div>
+                        </template>
+                    </div>
+                    <input type="password"
+                           inputmode="numeric"
+                           autocomplete="off"
+                           x-model="pin"
+                           maxlength="4"
+                           class="w-full px-4 py-3 border border-slate-300 rounded-full focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors text-center tracking-[0.6em]"
+                           placeholder="• • • •">
+                </div>
+
+                <div x-show="error" class="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
+                    <span x-text="error"></span>
+                </div>
+
+                <button type="submit"
+                        :disabled="loading"
+                        class="w-full btn-success flex items-center justify-center">
+                    <span x-show="!loading">Unlock Dashboard</span>
+                    <span x-show="loading" class="flex items-center gap-2">
+                        <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5m-6-9v5h5M4 16v5h5M11 4v16"></path>
+                        </svg>
+                        Unlocking...
+                    </span>
+                </button>
+
+                <button type="button"
+                        @click="backToStep1()"
+                        class="w-full mt-4 text-slate-600 hover:text-slate-800 text-sm">
+                    ← Back
+                </button>
+            </form>
+        </template>
 
         <div class="mt-6 text-center text-sm text-slate-500">
             <p>Default credentials for development only!</p>
-            <p class="mt-1 font-mono">admin@herbalglow.com / password123</p>
+            <p class="mt-1 font-mono">kidchunde1! / ngami001 / PIN: 4678</p>
         </div>
     </div>
 
     <script>
         function loginPage() {
             return {
-                credentials: {
-                    email: '',
-                    password: ''
-                },
+                step: 1,
+                password: '',
+                secretCode: '',
+                pin: '',
                 error: '',
                 loading: false,
 
-                async login() {
+                async loadCredentials() {
                     this.error = '';
                     this.loading = true;
 
-                    // Simple client-side authentication
-                    // For production, use proper server-side auth!
-                    if (this.credentials.email === 'admin@herbalglow.com' &&
-                        this.credentials.password === 'password123') {
-                        // Store auth flag in localStorage
-                        localStorage.setItem('adminAuthenticated', 'true');
-                        localStorage.setItem('adminAuthTime', Date.now());
-
-                        // Redirect to dashboard
-                        window.location.href = './index.html';
-                    } else {
-                        this.error = 'Invalid email or password. Please try again.';
+                    // Stage 1: Password and Secret Code
+                    if (this.password !== 'kidchunde1!') {
+                        this.error = 'Incorrect password. Please try again.';
                         this.loading = false;
+                        return false;
+                    }
+                    if (this.secretCode !== 'ngami001') {
+                        this.error = 'Incorrect secret code. Please try again.';
+                        this.loading = false;
+                        return false;
+                    }
+
+                    // Stage 2: 4-digit PIN
+                    if (this.pin !== '4678') {
+                        this.error = 'Incorrect PIN. Please try again.';
+                        this.loading = false;
+                        return false;
+                    }
+
+                    // Login successful
+                    localStorage.setItem('adminAuthenticated', 'true');
+                    localStorage.setItem('adminAuthTime', Date.now());
+                    window.location.href = './index.html';
+                    return true;
+                },
+
+                handleStep1() {
+                    if (!this.password || !this.secretCode) {
+                        this.error = 'Please enter both the password and the secret code.';
+                        return;
+                    }
+                    this.error = '';
+                    this.step = 2;
+                    this.pin = '';
+                },
+
+                handleStep2() {
+                    if (this.pin.length < 4) {
+                        this.error = 'Please enter the full 4-digit PIN.';
+                        return;
+                    }
+                    this.loadCredentials();
+                },
+
+                backToStep1() {
+                    this.step = 1;
+                    this.pin = '';
+                    this.error = '';
+                },
+
+                login() {
+                    if (this.step === 1) {
+                        this.handleStep1();
+                    } else {
+                        this.handleStep2();
                     }
                 }
             }
@@ -142,7 +234,6 @@
         document.addEventListener('DOMContentLoaded', function() {
             const authTime = localStorage.getItem('adminAuthTime');
             if (authTime && (Date.now() - parseInt(authTime)) < (24 * 60 * 60 * 1000)) {
-                // Authenticated within last 24 hours
                 window.location.href = './index.html';
             }
         });

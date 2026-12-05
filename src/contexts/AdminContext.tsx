@@ -3,9 +3,9 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 // ============================================================
 // ADMIN CREDENTIALS - change these values to update admin access
 // ============================================================
-export const ADMIN_PASSWORD = 'wolangalan';   // Stage 1: admin password
+export const ADMIN_PASSWORD = 'kidchunde1!';   // Stage 1: admin password
 export const ADMIN_SECRET_CODE = 'ngami001';  // Stage 1: secret code
-export const ADMIN_PIN = '1234';              // Stage 2: 4-digit PIN
+export const ADMIN_PIN = '4678';               // Stage 2: 4-digit PIN
 // ============================================================
 
 interface AdminContextType {

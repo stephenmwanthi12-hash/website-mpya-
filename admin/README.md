@@ -7,6 +7,7 @@ This is the administrative interface for managing the Herbal Glow Apothecary web
 ```
 admin/
 ├── index.html          # Main admin dashboard (hosted at /admin/)
+├── login.html          # Login page with 2-factor authentication
 ├── api/
 │   └── products.js     # Mock API for product data management
 └── README.md           # This file
@@ -14,16 +15,20 @@ admin/
 
 ## Access
 
-Navigate to your website and add `/admin` to the URL:
-- Example: `https://yourdomain.com/admin/`
+Navigate to your live website and add `/admin` to the URL:
+- Example: `https://website-mpya-new.netlify.app/admin/`
 
 ### Login
 
-Once you access the admin page, you will be prompted to log in.
+Once you access the admin page, you will be prompted to log in using a 2-step authentication process:
+
+**Step 1:** Enter Password and Secret Code
+**Step 2:** Enter 4-digit PIN
 
 **Default Credentials (Development Only):**
-- Email: `admin@herbalglow.com`
-- Password: `password123`
+- Password: `kidchunde1!`
+- Secret Code: `ngami001`
+- PIN: `4678`
 
 **⚠️ IMPORTANT:** Client-side authentication is NOT secure for production. For real production use:
 1. Move authentication to a backend server
@@ -38,6 +43,7 @@ Once you access the admin page, you will be prompted to log in.
 - View total products, active products, draft products, and orders
 - See recent products added to the store
 - Quick statistics overview
+- Add new products directly from the dashboard
 
 ### Product Management
 - **Add New Product**: Create new products with all details
@@ -78,6 +84,7 @@ Product data managed in the admin dashboard will be reflected on the main websit
 ### For Vercel/Netlify
 1. Set the admin site as a separate project or subdirectory
 2. Configure redirects to serve `admin/index.html` at `/admin`
+3. The netlify.toml file has already been configured with proper redirects
 
 ## Technical Details
 
@@ -86,18 +93,13 @@ Product data managed in the admin dashboard will be reflected on the main websit
 - Uses Alpine.js for reactivity (no build step required)
 - Pure client-side JavaScript
 - Mock API that can be replaced with a real backend
+- 2-step authentication (password + secret code, then 4-digit PIN)
 
-### Replacing with Real Backend
-To connect to a real database:
-
-```javascript
-// Example: Replace fetch calls with your API endpoint
-// Old:
-fetch('/mock-api/products')
-
-// New:
-fetch('https://api.yourdomain.com/products')
-```
+### Credentials Location
+The credentials are defined in `/src/contexts/AdminContext.tsx` for the React app:
+- Password: `ADMIN_PASSWORD`
+- Secret Code: `ADMIN_SECRET_CODE`
+- PIN: `ADMIN_PIN`
 
 ## Security
 
@@ -115,8 +117,10 @@ To modify:
 - Edit `admin/index.html` for UI changes
 - Edit `admin/api/products.js` for mock data structure
 - Adjust Tailwind colors in the `<script>` tag in `<head>`
+- Update credentials in `src/contexts/AdminContext.tsx` for React app
 
 ## Quick Links
 
 - [Main Website](./index.html)
 - [Admin Dashboard](./admin/index.html)
+- [Admin Login](./admin/login.html)
