@@ -47,7 +47,6 @@ temp/
 
 # Test files / old directories
 kplc-product-grid.html
-admin/
 mobile/
 
 # Lock files (optional - uncomment if you want to commit package-lock.json)
