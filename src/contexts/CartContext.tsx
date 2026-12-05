@@ -14,7 +14,7 @@ export interface CartItem {
 export interface PurchaseRecord {
   id: string;
   date: string;
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'in-transit' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
   items: Array<{
     id: string;
     name: string;

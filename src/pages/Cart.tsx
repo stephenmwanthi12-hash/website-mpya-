@@ -2,10 +2,12 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart, CartItem } from '../contexts/CartContext';
+import { useUser } from '../contexts/UserContext';
 import { ShoppingCart as ShoppingCartIcon, Trash2, ArrowLeft, CheckCircle, MessageCircle, Phone, CreditCard, MapPin } from 'lucide-react';
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, clearCart, cartTotal, itemCount } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, clearCart, cartTotal, itemCount, recordPurchase } = useCart();
+  const { user, isAuthenticated } = useUser();
   const navigate = useNavigate();
 
   const handleQuantityChange = (item: CartItem, value: string) => {
@@ -27,12 +29,20 @@ export default function CartPage() {
 
   const handleCheckout = () => {
     if (cartItems.length === 0) return;
-    // Go directly to WhatsApp for order placement
+    // An order must belong to an account so it shows in admin + purchase history
+    if (!isAuthenticated || !user) {
+      navigate('/login');
+      return;
+    }
+    // Record the order as pending - admin confirms it from the dashboard
+    recordPurchase(user, 'cash-on-delivery', 'Standard Delivery');
+    // Then open WhatsApp with the full order details
     const adminWhatsApp = '254706687489'; // E.164 format for wa.me
     const orderDetails = encodeURIComponent(
-      `Hello, I would like to place an order:\n\n` +
+      `Hello, I have placed order on the website:\n\n` +
       cartItems.map(item => `- ${item.name} (Qty: ${item.quantity}) - $${item.price * item.quantity}`).join('\n') +
       `\n\nTotal: $${cartTotal.toFixed(2)}\n` +
+      `Name: ${user.name}\nEmail: ${user.email}\n` +
       `Delivery address will be provided after confirmation.`
     );
     window.open(`https://wa.me/${adminWhatsApp}?text=${orderDetails}`, '_blank');
@@ -188,28 +198,50 @@ export default function CartPage() {
                 </div>
               </div>
 
-              {/* WhatsApp Order Button */}
-              <a
-                href={`https://wa.me/254706687489`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-full text-center hover:bg-green-700 transition-all mb-4"
-              >
-                <div className="flex items-center justify-center gap-2">
-                  <MessageCircle className="w-5 h-5" />
-                  <span>Contact Admin via WhatsApp</span>
-                </div>
-                <div className="text-xs text-green-100 mt-1">
-                  +254 706 687 489 - Total: {formatPrice(cartTotal)}
-                </div>
-              </a>
-
+              {/* Place Order button - records the order, then opens WhatsApp */}
               <button
                 onClick={handleCheckout}
                 className="w-full px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold rounded-full hover:from-emerald-700 hover:to-teal-600 transition-all mb-4"
               >
-                Place Order via WhatsApp
+                <div className="flex items-center justify-center gap-2">
+                  <CheckCircle className="w-5 h-5" />
+                  <span>Place Order</span>
+                </div>
+                <div className="text-xs text-emerald-100 mt-1">
+                  Total: {formatPrice(cartTotal)}
+                </div>
               </button>
+
+              {/* WhatsApp follow-up for questions (guests see a login prompt) */}
+              {isAuthenticated ? (
+                <a
+                  href={`https://wa.me/254706687489`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-full text-center hover:bg-green-700 transition-all mb-4"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    <MessageCircle className="w-5 h-5" />
+                    <span>Contact Admin via WhatsApp</span>
+                  </div>
+                  <div className="text-xs text-green-100 mt-1">
+                    +254 706 687 489
+                  </div>
+                </a>
+              ) : (
+                <Link
+                  to="/login"
+                  className="block w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-full text-center hover:bg-green-700 transition-all mb-4"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    <MessageCircle className="w-5 h-5" />
+                    <span>Login to Place Order</span>
+                  </div>
+                  <div className="text-xs text-green-100 mt-1">
+                    Orders are tied to your account
+                  </div>
+                </Link>
+              )}
 
               <Link
                 to="/products"
