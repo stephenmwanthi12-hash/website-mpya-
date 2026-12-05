@@ -136,4 +136,4 @@ Access: `https://website-mpya-new.netlify.app/admin`
 
 **⚠️ WARNING:** This authentication is NOT secure for production. Implement server-side authentication for real deployments.
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)// Force rebuild 1796483237
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
