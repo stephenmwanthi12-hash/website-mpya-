@@ -1,0 +1,7 @@
+{
+  "description": "IP whitelist configuration for site access",
+  "note": "By default, this file is empty which means ALL IPs are allowed. Add IP addresses/CIDR ranges to restrict access.",
+  "allowedIps": [],
+  "lastUpdated": "2026-12-06",
+  "status": "open"
+}

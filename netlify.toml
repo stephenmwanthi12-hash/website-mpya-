@@ -14,7 +14,7 @@
 [functions]
   directory = "netlify/functions"
 
-# Custom headers
+# Custom headers for global accessibility and security
 [[headers]]
   for = "/*"
   [headers.values]
@@ -22,3 +22,25 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # Global accessibility headers
+    Access-Control-Allow-Origin = "*"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+    # Cache control for SPA
+    Cache-Control = "no-cache"
+
+# Cache static assets with long TTL
+[[headers]]
+  for = "/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# HTML files - no cache for fresh content
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"

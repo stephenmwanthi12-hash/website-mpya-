@@ -125,6 +125,35 @@ graph LR
     I --> J[Notify Customer: On transit, 30min-3hrs]
 ```
 
+## Global Accessibility & IP Configuration
+
+The site is configured to be accessible from all IP addresses worldwide. This ensures customers can access the e-commerce platform regardless of their location.
+
+### Configuration Details
+
+- **CDN**: Netlify's global CDN provides edge caching and global distribution
+- **CORS**: All origins are allowed (`Access-Control-Allow-Origin: *`)
+- **Cache Headers**: Static assets cached for 1 year, HTML files fresh on each visit
+- **Health Check**: `/.netlify/functions/health` endpoint available for monitoring
+
+### IP Whitelist (Currently Open to All IPs)
+
+The `netlify/ip-config.json` file tracks IP restrictions (currently empty, meaning all IPs allowed). To add IP restrictions, you would need:
+
+1. **Cloudflare**: Add an IP Access Rule in the Cloudflare dashboard
+2. **Custom Edge Function**: Create a function to check request origin IPs
+
+### Customer Access from Different IPs
+
+Customers can now access the site from:
+- Mobile networks
+- Home internet
+- Corporate networks
+- Public Wi-Fi
+- International locations
+
+No IP-based restrictions are in place, ensuring maximum accessibility.
+
 ## Admin Access
 
 The admin dashboard is protected with a 2-step authentication:
