@@ -253,13 +253,19 @@ function App() {
                 <Route path="/register" element={<AnimatedPage />} />
                 <Route path="/purchase-history" element={<AnimatedPage />} />
 
-                {/* Admin Routes */}
+                {/* Admin Routes - must use separate layout without public page elements */}
+                <Route path="/admin-login" element={
+                  <div className="min-h-screen bg-gradient-to-t from-slate-900 via-emerald-950 to-slate-900">
+                    <AdminLogin />
+                  </div>
+                } />
                 <Route path="/admin" element={
                   <AdminRoute>
-                    <AnimatedPage />
+                    <div className="min-h-screen bg-white">
+                      <AdminDashboard />
+                    </div>
                   </AdminRoute>
                 } />
-                <Route path="/admin-login" element={<AnimatedPage />} />
                 <Route path="/admin/login" element={<Navigate to="/admin-login" replace />} />
 
                 {/* Catch-all - redirect to home */}

@@ -44,3 +44,10 @@
   for = "/*.html"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
+
+# Specific headers for admin routes - ensure they work globally
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "no-cache"
