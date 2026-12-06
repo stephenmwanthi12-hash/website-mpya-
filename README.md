@@ -161,9 +161,13 @@ The admin dashboard is protected with a 2-step authentication:
 - **Secret Code:** `ngami001`
 - **PIN:** `4678`
 
-Access: `https://website-mpya-new.netlify.app/admin`
+Access: Go to `your-site-url/admin` - you will be redirected to `/admin-login` for authentication.
 
 **⚠️ WARNING:** This authentication is NOT secure for production. Implement server-side authentication for real deployments.
+
+## Global Accessibility
+
+The site is configured for global accessibility - customers can access from all IP addresses worldwide. See the "Global Accessibility & IP Configuration" section above.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
