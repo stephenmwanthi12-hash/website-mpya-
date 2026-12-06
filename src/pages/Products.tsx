@@ -14,7 +14,7 @@ interface Product {
 }
 
 const defaultProducts: Product[] = [
-  { id: 1, name: 'Ashwagandha Root Powder', description: 'Adaptogenic herb for stress reduction and energy balance', price: '$0.77', category: 'Adaptogens', priceNumber: 0.77, image: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg', imagePreview: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg' },
+  { id: 1, name: 'Ashwagandha Root Powder', description: 'Adaptogenic herb for stress reduction and energy balance', price: '$0.77', category: 'Adaptogens', priceNumber: 0.77, image: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg', imagePreview: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg', image_preview: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg' },
   { id: 2, name: 'Dandelion Root Extract', description: 'Natural liver support and digestive health blend', price: '$19.99', category: 'Digestive Herbs', priceNumber: 19.99 },
   { id: 3, name: 'Elderberry Immune Blend', description: 'Vitamin C rich formula for seasonal immune support', price: '$22.99', category: 'Immune Support', priceNumber: 22.99 },
   { id: 4, name: 'Chamomile Calming Tea', description: 'Relaxing herbal tea for restful sleep and stress relief', price: '$16.99', category: 'Calming Herbs', priceNumber: 16.99 },

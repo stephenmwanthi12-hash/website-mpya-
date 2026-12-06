@@ -299,7 +299,8 @@ export default function AdminDashboard() {
       }
       const saveList = updatedList.map(p => ({
         ...p,
-        imagePreview: p.imagePreview || p.image
+        image_preview: p.image_preview || p.image || p.imagePreview || '',
+        imagePreview: p.imagePreview || p.image || p.image_preview || ''
       }));
       const serialized = JSON.stringify(saveList);
       // Persist first - if storage is full this throws and the modal stays open
