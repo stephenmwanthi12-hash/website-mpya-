@@ -23,6 +23,9 @@ const defaultProducts: Product[] = [
   { id: 7, name: 'Kava Root Powder', description: 'Traditional relaxation herb for ceremonial and social settings', price: '$28.99', category: 'Feeling High, Relaxing', priceNumber: 28.99 },
 ];
 
+// Current product version - increment to force refresh from defaults
+const PRODUCT_VERSION = '1.0.1';
+
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const { addToCart } = useCart();
@@ -31,8 +34,12 @@ export default function Products() {
     // The admin dashboard is the single source of truth: show exactly what it
     // has saved, so added products appear and deleted products disappear.
     const loadProducts = () => {
+      // Check if stored data matches current version
+      const storedVersion = localStorage.getItem('product_version');
+      const useDefaults = storedVersion !== PRODUCT_VERSION;
+
       const storedProducts = localStorage.getItem('herbal_products');
-      if (storedProducts) {
+      if (storedProducts && !useDefaults) {
         try {
           const parsed = JSON.parse(storedProducts);
           if (Array.isArray(parsed)) {
@@ -54,7 +61,10 @@ export default function Products() {
           // corrupt storage - fall through to defaults
         }
       }
+      // Use defaults and update localStorage
       setProducts(defaultProducts);
+      localStorage.setItem('herbal_products', JSON.stringify(defaultProducts));
+      localStorage.setItem('product_version', PRODUCT_VERSION);
     };
 
     loadProducts();
