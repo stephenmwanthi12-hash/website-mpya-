@@ -165,9 +165,19 @@ Access: Go to `your-site-url/admin` - you will be redirected to `/admin-login` f
 
 **⚠️ WARNING:** This authentication is NOT secure for production. Implement server-side authentication for real deployments.
 
-## Global Accessibility
+## Deployment Configuration
 
-The site is configured for global accessibility - customers can access from all IP addresses worldwide. See the "Global Accessibility & IP Configuration" section above.
+### GitHub Actions Secrets
+
+To enable automatic deployment, configure these GitHub secrets:
+
+1. **NETLIFY_AUTH_TOKEN** - Your Netlify personal access token
+2. **NETLIFY_SITE_ID** - Your Netlify site ID (found in Site settings → General)
+
+### Site ID Location
+
+Your Site ID can be found in:
+- Netlify Dashboard → Site settings → General → Site information
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
