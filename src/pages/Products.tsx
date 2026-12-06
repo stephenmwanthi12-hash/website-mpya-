@@ -25,7 +25,7 @@ const defaultProducts: Product[] = [
 ];
 
 // Current product version - increment to force refresh from defaults
-const PRODUCT_VERSION = '1.0.1';
+const PRODUCT_VERSION = '1.0.2';
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
