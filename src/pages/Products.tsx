@@ -14,7 +14,7 @@ interface Product {
 }
 
 const defaultProducts: Product[] = [
-  { id: 1, name: 'Ashwagandha Root Powder', description: 'Adaptogenic herb for stress reduction and energy balance', price: '$0.77', category: 'Adaptogens', priceNumber: 0.77, image: 'https://www.pinterest.com/pin/476466835595523088/', imagePreview: 'https://www.pinterest.com/pin/476466835595523088/' },
+  { id: 1, name: 'Ashwagandha Root Powder', description: 'Adaptogenic herb for stress reduction and energy balance', price: '$0.77', category: 'Adaptogens', priceNumber: 0.77, image: '/images/ashwagandha.jpg', imagePreview: '/images/ashwagandha.jpg' },
   { id: 2, name: 'Dandelion Root Extract', description: 'Natural liver support and digestive health blend', price: '$19.99', category: 'Digestive Herbs', priceNumber: 19.99 },
   { id: 3, name: 'Elderberry Immune Blend', description: 'Vitamin C rich formula for seasonal immune support', price: '$22.99', category: 'Immune Support', priceNumber: 22.99 },
   { id: 4, name: 'Chamomile Calming Tea', description: 'Relaxing herbal tea for restful sleep and stress relief', price: '$16.99', category: 'Calming Herbs', priceNumber: 16.99 },
@@ -110,16 +110,34 @@ export default function Products() {
               className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden"
             >
               {/* Product Image */}
-              <div className="aspect-[1/1] bg-emerald-100 flex items-center justify-center overflow-hidden">
+              <div className="aspect-[1/1] bg-emerald-50 flex items-center justify-center overflow-hidden relative">
                 {product.imagePreview ? (
                   <img
                     src={product.imagePreview}
                     alt={product.name}
                     className="w-full h-full object-cover"
+                    onError={(e) => {
+                      // Fallback to green placeholder if image fails to load
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      const parent = target.parentElement;
+                      if (parent) {
+                        parent.innerHTML = `
+                          <div class="text-center p-4 flex flex-col items-center justify-center h-full">
+                            <div class="w-12 h-12 bg-emerald-200 rounded-full flex items-center justify-center mb-2">
+                              <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/>
+                              </svg>
+                            </div>
+                            <span class="text-xs text-slate-500">${product.category}</span>
+                          </div>
+                        `;
+                      }
+                    }}
                   />
                 ) : (
-                  <div className="text-center p-4">
-                    <div className="w-12 h-12 bg-emerald-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <div className="text-center p-4 flex flex-col items-center justify-center h-full">
+                    <div className="w-12 h-12 bg-emerald-200 rounded-full flex items-center justify-center mb-2">
                       <svg
                         className="w-6 h-6 text-emerald-600"
                         fill="none"
