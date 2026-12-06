@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useAdmin } from '../contexts/AdminContext';
-import { whatsappLinkWithText } from '../config';
-import { Camera, Save } from 'lucide-react';
+import { whatsappLinkWithText, WHATSAPP_LINK } from '../config';
+import { Camera, Save, MessageCircle } from 'lucide-react';
 
 interface Product {
   id: number;
@@ -28,6 +28,7 @@ interface Order {
   date: string;
   customerEmail: string;
   customerName?: string;
+  customerPhone?: string;
   status: 'pending' | 'confirmed' | 'in-transit' | 'shipped' | 'delivered' | 'cancelled';
   items: Array<{
     id: string;
@@ -58,6 +59,19 @@ const ORDER_STATUS_BADGES: Record<string, string> = {
   'delivered': 'bg-emerald-100 text-emerald-800',
   'cancelled': 'bg-red-100 text-red-800',
 };
+
+// Simple notification logger (localStorage based)
+const NOTIFICATION_LOG_KEY = 'wolangalan_notification_log';
+
+interface NotificationLog {
+  id: string;
+  orderId: string;
+  type: 'order-placed' | 'order-confirmed' | 'order-approved';
+  timestamp: string;
+  message: string;
+  customerEmail?: string;
+  customerPhone?: string;
+}
 
 const initialProducts: Product[] = [
   { id: 1, name: 'Ashwagandha Root Powder', category: 'Adaptogens', price: 24.99, status: 'active', is_featured: false, stock_quantity: 500, stock_unit: 'grams', description: 'Adaptogenic herb for stress reduction and energy balance', image_preview: '/images/ashwagandha.jpg', benefits: ['Reduces stress and anxiety', 'Promotes better sleep quality'], created_at: '2024-01-15' },
@@ -152,8 +166,23 @@ export default function AdminDashboard() {
     setOrders(loadedOrders);
   };
 
+  // Log notification for audit
+  const logNotification = (type: 'order-placed' | 'order-confirmed' | 'order-approved', orderId: string, customerEmail?: string, customerPhone?: string) => {
+    const logEntry: NotificationLog = {
+      id: Date.now().toString(),
+      orderId,
+      type,
+      timestamp: new Date().toISOString(),
+      message: `Order ${type} notified for ${orderId}`,
+      customerEmail,
+      customerPhone,
+    };
+    const existing = JSON.parse(localStorage.getItem(NOTIFICATION_LOG_KEY) || '[]');
+    localStorage.setItem(NOTIFICATION_LOG_KEY, JSON.stringify([logEntry, ...existing]));
+  };
+
   // Advance an order to a specific status (pending -> confirmed -> in-transit -> delivered)
-  const handleUpdateOrderStatus = (orderId: string, customerEmail: string, newStatus: Order['status']) => {
+  const handleUpdateOrderStatus = async (orderId: string, customerEmail: string, newStatus: Order['status'], customerPhone?: string) => {
     const purchasesKey = `herbal_purchases_${customerEmail}`;
     const stored = localStorage.getItem(purchasesKey);
     if (stored) {
@@ -161,7 +190,19 @@ export default function AdminDashboard() {
         let userPurchases = JSON.parse(stored);
         userPurchases = userPurchases.map((p: any) => {
           if (p.id === orderId) {
-            return { ...p, status: newStatus };
+            const updated = { ...p, status: newStatus };
+            // Auto-send customer notification on status change
+            if (newStatus === 'confirmed' && customerPhone) {
+              const customerMsg = `Hello! Your order #${orderId} has been confirmed. Please complete payment via M-Pesa to continue.`;
+              window.open(whatsappLinkWithText(customerMsg), '_blank');
+              logNotification('order-confirmed', orderId, customerEmail, customerPhone);
+            }
+            if (newStatus === 'in-transit') {
+              const customerMsg = `Great news! Your order #${orderId} is now on transit and will arrive soon.`;
+              window.open(whatsappLinkWithText(customerMsg), '_blank');
+              logNotification('order-approved', orderId, customerEmail, customerPhone);
+            }
+            return updated;
           }
           return p;
         });
@@ -488,7 +529,7 @@ export default function AdminDashboard() {
                     <div className="flex flex-col gap-2 w-full md:w-auto">
                       {order.status === 'pending' && (
                         <button
-                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'confirmed')}
+                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'confirmed', order.customerPhone)}
                           className="px-6 py-3 bg-green-600 text-white font-semibold rounded-full hover:bg-green-700 transition-all text-center shadow-md"
                         >
                           ✓ Confirm Order
@@ -496,7 +537,7 @@ export default function AdminDashboard() {
                       )}
                       {order.status === 'confirmed' && (
                         <button
-                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'in-transit')}
+                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'in-transit', order.customerPhone)}
                           className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition-all text-center shadow-md"
                         >
                           🚚 Mark as On Transit
@@ -504,7 +545,7 @@ export default function AdminDashboard() {
                       )}
                       {order.status === 'in-transit' && (
                         <button
-                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'delivered')}
+                          onClick={() => handleUpdateOrderStatus(order.id, order.customerEmail, 'delivered', order.customerPhone)}
                           className="px-6 py-3 bg-emerald-600 text-white font-semibold rounded-full hover:bg-emerald-700 transition-all text-center shadow-md"
                         >
                           📦 Mark as Delivered
