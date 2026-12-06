@@ -2,6 +2,21 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 export default function Hero() {
+  // 3D tilt effect handlers
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.currentTarget;
+    const rect = target.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const rotateX = ((e.clientY - centerY) / rect.height) * 5;
+    const rotateY = -((e.clientX - centerX) / rect.width) * 5;
+    target.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  };
+
+  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+  };
+
   return (
     <section className="relative pt-24 pb-32 overflow-hidden">
       {/* Background Image */}
@@ -42,14 +57,28 @@ export default function Hero() {
             Pure, sustainably-sourced medicinal herbs for wellness, healing, and natural living.
             Traditional wisdom meets modern wellness.
           </p>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <button className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold rounded-full shadow-lg hover:shadow-emerald-200 transition-all duration-300">
               Shop Now
             </button>
           </motion.div>
+        </motion.div>
+
+        {/* 3D tilting hero image with user's specified photo */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, rotateY: -10 }}
+          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+          transition={{ duration: 0.8, delay: 0.5, type: 'spring', stiffness: 120, damping: 15 }}
+          className="absolute -bottom-10 right-10 w-80 h-80 md:w-96 md:h-96 rounded-2xl overflow-hidden shadow-2xl cursor-pointer"
+          style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+        >
+          <img
+            src="https://i.pinimg.com/1200x/fd/92/79/fd927936f46941b51795b0362b8ead23.jpg"
+            alt="Wolangalan Herbal Collection"
+            className="w-full h-full object-cover"
+          />
         </motion.div>
 
         {/* Decorative rotating circle with image */}
@@ -66,7 +95,6 @@ export default function Hero() {
             transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
             className="w-full h-full object-cover"
             onError={(e) => {
-              // Fallback to spinning ring if image fails to load
               const target = e.target as HTMLImageElement;
               target.style.display = 'none';
               const fallback = target.nextElementSibling as HTMLElement;
