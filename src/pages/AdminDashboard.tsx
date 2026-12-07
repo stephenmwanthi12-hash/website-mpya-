@@ -99,9 +99,15 @@ export default function AdminDashboard() {
   const [confirmReset, setConfirmReset] = useState(false);
 
   React.useEffect(() => {
+    // Product version for cache invalidation
+    const PRODUCT_VERSION = '2026-12-07-01';
+
     // Load products from localStorage or use initial products
     const storedProducts = localStorage.getItem('herbal_products');
-    if (storedProducts) {
+    const storedVersion = localStorage.getItem('product_version');
+    const useDefaults = storedVersion !== PRODUCT_VERSION;
+
+    if (storedProducts && !useDefaults) {
       try {
         const parsed = JSON.parse(storedProducts);
         if (Array.isArray(parsed)) {
@@ -125,10 +131,13 @@ export default function AdminDashboard() {
           setProducts(migrated);
         } else {
           setProducts(initialProducts);
+          localStorage.setItem('herbal_products', JSON.stringify(initialProducts));
+          localStorage.setItem('product_version', PRODUCT_VERSION);
         }
       } catch {
         setProducts(initialProducts);
         localStorage.setItem('herbal_products', JSON.stringify(initialProducts));
+        localStorage.setItem('product_version', PRODUCT_VERSION);
       }
     } else {
       setProducts(initialProducts);
