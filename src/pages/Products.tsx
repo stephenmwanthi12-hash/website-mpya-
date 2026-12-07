@@ -21,11 +21,11 @@ const defaultProducts: Product[] = [
   { id: 5, name: 'Milk Thistle Seeds', description: 'Premium liver and bile duct support formula', price: '$21.99', category: 'Digestive Herbs', priceNumber: 21.99 },
   { id: 6, name: 'Valerian Root Extract', description: 'Traditional herb for improved sleep quality', price: '$23.99', category: 'Calming Herbs', priceNumber: 23.99 },
   { id: 7, name: 'Kava Root Powder', description: 'Traditional relaxation herb for ceremonial and social settings', price: '$28.99', category: 'Feeling High, Relaxing', priceNumber: 28.99 },
-  { id: 8, name: 'Ashwagandha Root Powder - Premium', description: 'Premium grade Ashwagandha Root Powder - adaptogenic herb for stress reduction and energy balance', price: '$0.77', category: 'Adaptogens', priceNumber: 0.77, image: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg', imagePreview: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg', image_preview: 'https://i.pinimg.com/736x/bc/02/2f/bc022fd2116ca8c5f7035b569f8db37f.jpg' },
+  { id: 8, name: 'Ashwagandha Root Powder - Premium', description: 'Premium grade Ashwagandha Root Powder - adaptogenic herb for stress reduction and energy balance', price: '$0.77', category: 'Adaptogens', priceNumber: 0.77, image: '/images/ashwagandha-premium.jpg', imagePreview: '/images/ashwagandha-premium.jpg', image_preview: '/images/ashwagandha-premium.jpg' },
 ];
 
 // Current product version - increment to force refresh from defaults
-const PRODUCT_VERSION = '1.0.2';
+const PRODUCT_VERSION = '1.0.3';
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
